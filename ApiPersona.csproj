@@ -25,4 +25,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ApiPerson.Domain\ApiPerson.Domain.csproj" />
+    <ProjectReference Include="..\ApiPerson.Infrastructure\ApiPerson.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,99 +1,64 @@
+using ApiPerson.Application.DTOs;
+using ApiPersona.Application.DTOs;
+using ApiPersona.Application.Services;
+using ApiPersona.Domain;
+using ApiPersona.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ApiPersona.Models;
-using ApiPersona.Context;
 
-[Route("api/[controller]")]
 [ApiController]
-public class PersonController : ControllerBase
+[Route("api/[controller]")]
+public class PersonaController : ControllerBase
 {
-    private readonly AppDBContext _context;
-    public PersonController(AppDBContext context)
+    private readonly PersonService _personService;
+
+    public PersonaController(PersonService personService)
     {
-        _context = context;
+        _personService = personService;
     }
 
-    // GET: api/Person
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Person>>> GetPerson()
+    public async Task<ActionResult<IEnumerable<PersonDto>>> Get()
     {
-        return await _context.Persons.ToListAsync();
+        // El servicio ahora devuelve PersonDto, el controlador se adapta
+        var personsDto = await _personService.GetQueriesAsync();
+        return Ok(personsDto);
     }
 
-    // GET: api/Person/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Person>> GetPerson(int id)
+    public async Task<ActionResult<PersonDto>> GetById(int id)
     {
-        var person = await _context.Persons.FindAsync(id);
+        // El servicio ahora devuelve PersonDto?
+        var personDto = await _personService.GetPersonByIdAsync(id);
+        if (personDto == null) return NotFound();
 
-        if (person == null)
-        {
-            return NotFound();
-        }
-
-        return person;
+        return Ok(personDto);
     }
 
-    // PUT: api/Person/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutPerson(int? id, Person person)
-    {
-        if (id != person.Id)
-        {
-            return BadRequest();
-        }
-
-        _context.Entry(person).State = EntityState.Modified;
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!PersonExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
-        return NoContent();
-    }
-
-    // POST: api/Person
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Person>> PostPerson(Person person)
+    public async Task<ActionResult> Post([FromBody] CreatePersonDto createPersonDto)
     {
-        _context.Persons.Add(person);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction("GetPerson", new { id = person.Id }, person);
+        // El servicio ahora espera un CreatePersonDto
+        await _personService.CreatePersonAsync(createPersonDto);
+        return Ok();
     }
 
-    // DELETE: api/Person/5
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeletePerson(int? id)
+    [HttpPut]
+    public async Task<ActionResult> Put([FromBody] UpdatePersonDto updatePersonDto)
     {
-        var person = await _context.Persons.FindAsync(id);
-        if (person == null)
-        {
-            return NotFound();
-        }
+        // El controlador ahora recibe el DTO limpio desde el Body de la petición
+        var result = await _personService.UpdatePersonAsync(updatePersonDto);
 
-        _context.Persons.Remove(person);
-        await _context.SaveChangesAsync();
+        if (!result) return NotFound(); // Si el servicio devolvió false, tiramos un 404
+
+        return NoContent(); // 204 Exitoso sin contenido
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> Delete(int id)
+    {
+        var result = await _personService.DeletePersonAsync(id);
+        if (!result) return NotFound();
 
         return NoContent();
-    }
-
-    private bool PersonExists(int? id)
-    {
-        return _context.Persons.Any(e => e.Id == id);
     }
 }
