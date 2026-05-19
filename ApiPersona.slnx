@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="../docker-compose.yml" />
+    <File Path="../Dockerfile" />
+  </Folder>
   <Project Path="../ApiPerson.Application/ApiPerson.Application.csproj" Id="b5b94395-31f5-4b28-a27e-6f87e752616e" />
   <Project Path="../ApiPerson.Domain/ApiPerson.Domain.csproj" Id="f7de31af-dae4-46f0-9b74-c451f43477bc" />
   <Project Path="../ApiPerson.Infrastructure/ApiPerson.Infrastructure.csproj" Id="39297a54-27f5-4f57-a8f1-637a2840037a" />
